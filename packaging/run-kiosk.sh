@@ -20,6 +20,14 @@ done
 /usr/bin/xinit /opt/rk3588-exhibit/bin/kiosk-session.sh -- :0 vt1 -keeptty -nocursor -s 0 -dpms -nolisten tcp
 if [ -e "$FLAG" ]; then
   rm -f "$FLAG"
+  # 管理员从管理页主动退出：拉起桌面环境（不改默认启动目标，下次重启仍直进展览首页）
+  SYSCTL="$(command -v systemctl || echo /bin/systemctl)"
+  for dm in gdm3 gdm lightdm sddm; do
+    if "$SYSCTL" list-unit-files "${dm}.service" 2>/dev/null | grep -q "${dm}.service"; then
+      sudo -n "$SYSCTL" start "${dm}.service" 2>/dev/null || true
+      break
+    fi
+  done
   exit 10
 fi
 exit 1

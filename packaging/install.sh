@@ -33,9 +33,13 @@ fi
 chown -R "$RUN_USER:$RUN_USER" "$HOME_DIR/config" "$HOME_DIR/data" "$HOME_DIR/assets" "$HOME_DIR/state"
 [ -f "$HOME_DIR/config/ai.json" ] && chmod 600 "$HOME_DIR/config/ai.json"
 
-echo "== 允许普通用户启动 X"
+echo "== 允许普通用户启动 X，并允许管理员退出时拉起桌面"
 mkdir -p /etc/X11
 printf 'allowed_users=anybody\nneeds_root_rights=yes\n' > /etc/X11/Xwrapper.config
+SYSCTL="$(command -v systemctl || echo /bin/systemctl)"
+printf '%s ALL=(root) NOPASSWD: %s start gdm3.service, %s start gdm.service, %s start lightdm.service, %s start sddm.service\n' \
+  "$RUN_USER" "$SYSCTL" "$SYSCTL" "$SYSCTL" "$SYSCTL" > /etc/sudoers.d/rk3588-exhibit-desktop
+chmod 0440 /etc/sudoers.d/rk3588-exhibit-desktop
 
 echo "== 关闭桌面自启，安装服务"
 systemctl set-default multi-user.target
