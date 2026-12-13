@@ -24,6 +24,7 @@ SyslogIdentifier=rk3588-exhibit
 UnsetEnvironment=TERM
 Environment=EXHIBIT_HOME=/opt/rk3588-exhibit
 Environment=QT_QPA_PLATFORM=xcb
+ExecStartPre=+-/bin/chvt 1
 ExecStart=/opt/rk3588-exhibit/bin/run-kiosk.sh
 Restart=always
 RestartSec=3
