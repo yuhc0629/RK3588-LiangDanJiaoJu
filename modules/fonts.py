@@ -11,7 +11,15 @@ from .paths import external_root, resource_path
 log = logging.getLogger(__name__)
 
 # 内置字体缺失时依次尝试的系统字体
-FALLBACK_FAMILIES = ["Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Microsoft YaHei"]
+FALLBACK_FAMILIES = [
+    "Noto Sans CJK SC",
+    "Noto Sans SC",
+    "Source Han Sans SC",
+    "WenQuanYi Micro Hei",
+    "WenQuanYi Zen Hei",
+    "文泉驿正黑",
+    "Microsoft YaHei",
+]
 
 
 def load_fonts(app: QApplication, point_size: int = 14) -> str:
