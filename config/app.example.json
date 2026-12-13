@@ -8,9 +8,9 @@
   },
   "audio": {
     "input_include": ["USB"],
-    "input_exclude": ["Monitor", "duplex-audio", "simple-card", "HDMI"],
+    "input_exclude": ["Monitor", "duplex-audio", "simple-card", "HDMI", "rockchip-dp0", "dp0"],
     "output_include": ["USB"],
-    "output_exclude": ["duplex-audio", "simple-card", "HDMI"],
+    "output_exclude": ["duplex-audio", "simple-card", "HDMI", "rockchip-dp0", "dp0"],
     "fallback_to_default": true,
     "volume": 0.8,
     "record_max_seconds": 8,

@@ -1,14 +1,14 @@
-"""RDK X5“两弹一星”触摸展览应用入口。
+"""RK3588（野火鲁班猫 5）“两弹一星”触摸展览应用入口。
 
 用法：
-  rdk-exhibit                 全屏 kiosk 运行（目前展览页面尚未完成，先进入硬件自检页）
-  rdk-exhibit --windowed      开发模式：1024×600 窗口（Ctrl+Shift+Q 退出）
-  rdk-exhibit --hwcheck       硬件自检页
-  rdk-exhibit --report        只在终端打印屏幕/触摸/音频设备报告（无需显示器，可通过 SSH 运行）
-  rdk-exhibit --audio-test    命令行音频自检：播放测试音并录音 3 秒
-  rdk-exhibit --ai-test       AI 对讲链路自检：用真实接口跑一轮（不需要麦克风）
-  rdk-exhibit --mock-ai       AI 对讲使用模拟供应商（不联网）
-  rdk-exhibit --screenshot F  启动 3 秒后把窗口截图保存到 F 并退出（远程查看界面用）
+  rk3588-exhibit                 全屏 kiosk 运行
+  rk3588-exhibit --windowed      开发模式：1024×600 窗口（Ctrl+Shift+Q 退出）
+  rk3588-exhibit --hwcheck       硬件自检页
+  rk3588-exhibit --report        只在终端打印屏幕/触摸/音频设备报告（无需显示器，可通过 SSH 运行）
+  rk3588-exhibit --audio-test    命令行音频自检：播放测试音并录音 3 秒
+  rk3588-exhibit --ai-test       AI 对讲链路自检：用真实接口跑一轮（不需要麦克风）
+  rk3588-exhibit --mock-ai       AI 对讲使用模拟供应商（不联网）
+  rk3588-exhibit --screenshot F  启动 3 秒后把窗口截图保存到 F 并退出（远程查看界面用）
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ log = logging.getLogger("main")
 
 
 def parse_args():
-    p = argparse.ArgumentParser(prog="rdk-exhibit")
+    p = argparse.ArgumentParser(prog="rk3588-exhibit")
     p.add_argument("--windowed", action="store_true")
     p.add_argument("--hwcheck", action="store_true")
     p.add_argument("--report", action="store_true")

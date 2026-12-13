@@ -1,5 +1,5 @@
 # AI 回复内容检查词表：每行一个词，# 开头为注释。回复中出现任意一个词，改为播放兜底话术。
-# 部署时可在外部目录 /opt/rdk-exhibit/config/sensitive_words.txt 放置替换版本。
+# 部署时可在外部目录 /opt/rk3588-exhibit/config/sensitive_words.txt 放置替换版本。
 杀伤半径
 杀伤力
 死亡人数

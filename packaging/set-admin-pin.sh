@@ -1,8 +1,8 @@
 #!/bin/sh
-# 设置管理员数字密码（在 RDK X5 上运行）：sudo sh set-admin-pin.sh
-# 密码输入时不回显，只把 SHA-256 哈希写入 /opt/rdk-exhibit/config/app.json，然后重启展览程序。
+# 设置管理员数字密码（在 RK3588 开发板上运行）：sudo sh set-admin-pin.sh
+# 密码输入时不回显，只把 SHA-256 哈希写入 /opt/rk3588-exhibit/config/app.json，然后重启展览程序。
 set -eu
-CFG_DIR=/opt/rdk-exhibit/config
+CFG_DIR=/opt/rk3588-exhibit/config
 CFG="$CFG_DIR/app.json"
 RUN_USER="${RUN_USER:-exhibit}"
 [ "$(id -u)" = 0 ] || exec sudo sh "$0" "$@"
@@ -58,8 +58,8 @@ chown "$RUN_USER:$RUN_USER" "$CFG" 2>/dev/null || true
 chmod 640 "$CFG"
 echo "已保存（只保存了密码的哈希值）：$CFG"
 
-if systemctl is-enabled rdk-exhibit >/dev/null 2>&1; then
-  systemctl restart rdk-exhibit
+if systemctl is-enabled rk3588-exhibit >/dev/null 2>&1; then
+  systemctl restart rk3588-exhibit
   echo "展览程序已重启，新密码生效。"
 fi
 echo "使用方法：首页右上角空白处 3 秒内连点 5 次 → 输入密码 → 管理页（硬件自检、退出程序）。"

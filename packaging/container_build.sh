@@ -1,11 +1,11 @@
 #!/bin/sh
-# 在 aarch64 环境（Docker 容器，或原生 aarch64 Ubuntu 22.04）中运行 PyInstaller。
+# 在 aarch64 环境（Docker 容器，或原生 aarch64 Debian 11 / Ubuntu 22.04）中运行 PyInstaller。
 #   SRC：项目源码目录（默认 /src）  OUT：产物目录（默认 /out）  PYTHON：解释器（默认 python3）
 set -eu
 SRC="${SRC:-/src}"
 OUT="${OUT:-/out}"
 PYTHON="${PYTHON:-python3}"
-NAME=rdk-exhibit
+NAME=rk3588-exhibit
 WORK="$(mktemp -d /tmp/pyi-XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 

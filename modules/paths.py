@@ -1,6 +1,6 @@
 """资源路径解析。
 
-查找顺序：外部覆盖目录（EXHIBIT_HOME，默认 /opt/rdk-exhibit） → 可执行文件内置资源
+查找顺序：外部覆盖目录（EXHIBIT_HOME，默认 /opt/rk3588-exhibit） → 可执行文件内置资源
 （PyInstaller 的 sys._MEIPASS；源码运行时为项目根目录）。
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-DEFAULT_EXTERNAL_HOME = "/opt/rdk-exhibit"
+DEFAULT_EXTERNAL_HOME = "/opt/rk3588-exhibit"
 
 
 def bundled_root() -> Path:
@@ -46,6 +46,6 @@ def external_only(rel: str) -> Path | None:
 
 def runtime_dir() -> Path:
     """临时文件目录（录音、TTS 音频），用完即删。"""
-    d = Path(tempfile.gettempdir()) / "rdk-exhibit"
+    d = Path(tempfile.gettempdir()) / "rk3588-exhibit"
     d.mkdir(parents=True, exist_ok=True)
     return d

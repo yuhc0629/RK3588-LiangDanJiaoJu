@@ -1,6 +1,8 @@
-# RDK X5“两弹一星”触摸展览应用
+# RK3588“两弹一星”触摸展览应用（LiangDanJiaoJu）
 
-运行在地平线 RDK X5（aarch64 / Ubuntu 22.04）上的触摸展览程序，基于 Python 3.10 + PySide6。开机直接全屏进入展览首页，无桌面、无光标，观众无法误退出。
+由 [edward6569/rdk-exhibit](https://github.com/edward6569/rdk-exhibit) 移植至 **瑞芯微 RK3588（野火鲁班猫 5 V2 / aarch64 / Debian 11 bullseye & Ubuntu 22.04+）** 的触摸展览程序，基于 Python 3.9+ + PySide6。开机直接全屏进入展览首页，无桌面、无光标，观众无法误退出。
+
+> RK3588 硬件差异与移植细节（Debian 11 glibc 2.31 打包、7 寸 `1024×600` LONTIUM 屏 HDMI PHY `65MHz` 时序修正、板载 `rockchip-es8388` 声卡、`gdm3` 显示管理器适配）详见 [docs/RK3588移植说明.md](docs/RK3588移植说明.md)。
 
 | 模块 | 说明 |
 |---|---|
@@ -71,7 +73,7 @@ docs/                部署说明、AI 配置说明
 
 ## 开发与调试
 
-板子上（或任意装有 Python 3.10 的 Linux / Windows）：
+板子上（或任意装有 Python 3.9+ 的 Linux / Windows）：
 
 ```bash
 python3 -m venv ~/exhibit-venv
@@ -79,7 +81,7 @@ python3 -m venv ~/exhibit-venv
 ~/exhibit-venv/bin/python main.py --windowed          # 1024×600 窗口，Ctrl+Shift+Q 退出
 ```
 
-> PySide6 锁定为 6.8.0.2：这是 Ubuntu 22.04（glibc 2.35）aarch64 上 pip 能安装的最新版本。
+> PySide6 锁定为 6.8.0.2：提供 `cp39-abi3-manylinux_2_31_aarch64` wheel，原生兼容鲁班猫 5（Debian 11 / glibc 2.31 / Python 3.9）及 Ubuntu 22.04+。
 
 常用参数：
 
@@ -99,9 +101,9 @@ python3 -m venv ~/exhibit-venv
 ```bash
 QT_QPA_PLATFORM=offscreen python tools/ui_smoke.py /tmp/shots   # 逐页截图 + 布局/动画/生命周期检查
 python tools/ai_smoke.py --online                                # AI 模拟流程 + 真实接口错误处理
-EXHIBIT_HOME=/opt/rdk-exhibit python tools/ai_live_test.py       # 用真实密钥跑完整链路
+EXHIBIT_HOME=/opt/rk3588-exhibit python tools/ai_live_test.py    # 用真实密钥跑完整链路
 # 离线生成语音解说，用法见 docs/展览文字说明.md
-sudo cat /opt/rdk-exhibit/config/ai.json | python tools/gen_narration.py --config - --data /opt/rdk-exhibit/data --out /tmp/narr
+sudo cat /opt/rk3588-exhibit/config/ai.json | python tools/gen_narration.py --config - --data /opt/rk3588-exhibit/data --out /tmp/narr
 ```
 
 ## 打包（x86_64 PC → aarch64 单文件）
@@ -112,64 +114,58 @@ Windows + Docker Desktop：
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-Linux / WSL：`sh packaging/build.sh`；在 aarch64 设备上原生打包：`sh packaging/build.sh --native`。
+Linux / WSL：`sh packaging/build.sh`；在 RK3588 开发板上原生打包：`sh packaging/build.sh --native`。
 
-产物在 `dist/`：`rdk-exhibit`（约 63 MB）、`file-check.txt`（必须含 `ARM aarch64`）、`build-info.txt`。打包脚本会检查产物中是否包含全部页面、AI 模块、HTTPS 支持与 Qt 插件，缺失即失败。默认使用国内镜像源（DaoCloud / 清华），可通过参数改为直连。`config/ai.json` 即使存在也不会被打包。
+产物在 `dist/`：`rk3588-exhibit`（约 63 MB）、`file-check.txt`（必须含 `ARM aarch64`）、`build-info.txt`。打包容器默认使用 `debian:11`（glibc 2.31），产物可直接在鲁班猫 5 Debian 11 及 Ubuntu 22.04+ 上运行。`config/ai.json` 即使存在也不会被打包。
 
-## 部署到 RDK X5
+## 部署到 RK3588（野火鲁班猫 5）
 
-把 `dist/rdk-exhibit` 与 `packaging/` 下的 `install.sh`、`run-kiosk.sh`、`kiosk-session.sh`、`rdk-exhibit.service`、`uninstall-kiosk.sh`、`set-admin-pin.sh` 拷到板子同一目录，然后：
+把 `dist/rk3588-exhibit` 与 `packaging/` 下的 `install.sh`、`run-kiosk.sh`、`kiosk-session.sh`、`display-setup-rk3588.sh`、`rk3588-exhibit.service`、`uninstall-kiosk.sh`、`set-admin-pin.sh` 拷到板子同一目录，然后：
 
 ```bash
-sudo sh install.sh ./rdk-exhibit exhibit   # 安装依赖、创建运行用户、安装并启用开机自启
-sudo sh set-admin-pin.sh                   # 设置管理员数字密码（只保存哈希）
-sudo reboot                                # 重启后直接进入展览首页
+sudo sh install.sh ./rk3588-exhibit exhibit   # 安装依赖、创建运行用户、安装 7 寸屏适配与开机自启
+sudo sh set-admin-pin.sh                      # 设置管理员数字密码（只保存哈希）
+sudo reboot                                   # 重启后直接进入展览首页
 ```
 
 常用命令：
 
 ```bash
-journalctl -t rdk-exhibit -f               # 实时日志
-sudo systemctl restart rdk-exhibit         # 重启程序（替换内容后）
-sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
+journalctl -t rk3588-exhibit -f               # 实时日志
+sudo systemctl restart rk3588-exhibit         # 重启程序（替换内容后）
+sudo sh uninstall-kiosk.sh                    # 恢复为普通桌面（自动适配 gdm3/lightdm/sddm）
 ```
 
-升级已安装的板子（只换可执行文件；配置、展览文字和解说音频都在 `/opt/rdk-exhibit/` 外部目录，不受影响）：
+升级已安装的板子（只换可执行文件；配置、展览文字和解说音频都在 `/opt/rk3588-exhibit/` 外部目录，不受影响）：
 
 ```bash
 # 1. 先备份现有版本
-B=/opt/rdk-exhibit-backup-$(date +%Y%m%d-%H%M%S)
-sudo mkdir -p "$B" && sudo cp -a /opt/rdk-exhibit/rdk-exhibit /opt/rdk-exhibit/bin /opt/rdk-exhibit/config /opt/rdk-exhibit/data "$B"/
-# 2. 把新的 dist/rdk-exhibit 拷到板子 /tmp 后安装并重启
-sha256sum /tmp/rdk-exhibit                  # 与打包机上的哈希核对
-sudo install -m 755 /tmp/rdk-exhibit /opt/rdk-exhibit/rdk-exhibit
-sudo systemctl restart rdk-exhibit
-systemctl is-active rdk-exhibit             # 应为 active
+B=/opt/rk3588-exhibit-backup-$(date +%Y%m%d-%H%M%S)
+sudo mkdir -p "$B" && sudo cp -a /opt/rk3588-exhibit/rk3588-exhibit /opt/rk3588-exhibit/bin /opt/rk3588-exhibit/config /opt/rk3588-exhibit/data "$B"/
+# 2. 把新的 dist/rk3588-exhibit 拷到板子 /tmp 后安装并重启
+sha256sum /tmp/rk3588-exhibit                 # 与打包机上的哈希核对
+sudo install -m 755 /tmp/rk3588-exhibit /opt/rk3588-exhibit/rk3588-exhibit
+sudo systemctl restart rk3588-exhibit
+systemctl is-active rk3588-exhibit            # 应为 active
 ```
 
-回滚：`sudo install -m 755 "$B/rdk-exhibit" /opt/rdk-exhibit/rdk-exhibit && sudo systemctl restart rdk-exhibit`。
+回滚：`sudo install -m 755 "$B/rk3588-exhibit" /opt/rk3588-exhibit/rk3588-exhibit && sudo systemctl restart rk3588-exhibit`。
 
-> 可执行文件约 63 MB，请直接从打包机拷到板子，不要经慢速跳板中转。通过 Windows 跳板机 SSH 到板子时，跳板的 shell 是 cmd，嵌套命令里的 `$` 和引号容易被改写，建议把要执行的命令写成脚本，`scp` 到板子 `/tmp` 后用 `bash` 执行。
+### RK3588 7 寸 `1024×600` HDMI 屏适配
 
-### 板载声卡音量（ES8326）
+鲁班猫 5 V2 接入 `LONTIUM` 桥接芯片的 7 寸 `1024×600` HDMI 屏时，其默认 EDID 首选时序为 `1024×600@60.05Hz`（像素时钟 `51.25 MHz`），会触发 RK3588 `rockchip-hdptx-phy-hdmi` 报错 `hdptx phy lane can't ready! / phy poweron failed --> -22` 导致无信号。
 
-外接音箱插在板子的耳机口（板载 ES8326 声卡）时，系统混音器默认把 `DAC` 和耳机输出 `HPL` 各设在 −20 dB，两级叠加后声音明显比接电脑时小。部署时把两级都调到 0 dB（只是取消衰减，不额外放大）并保存，重启后保持：
+`packaging/display-setup-rk3588.sh`（由 `install.sh` 自动安装到 `/opt/rk3588-exhibit/display-setup.sh`）会在检测到 `HDMI-1` 接入该 `LONTIUM` 屏时，保留原厂 EDID 消隐参数并将像素时钟提升至 RK3588 可锁定的 `65.00 MHz`（`1024×600@76Hz`）；接入其他显示器（如 `1920×1200@60Hz`）时自动跳过，不做修改。
 
-```bash
-sudo cp /var/lib/alsa/asound.state /var/lib/alsa/asound.state.bak   # 备份原设置
-amixer -c 0 sset DAC 191      # 0 dB（范围 0–191）
-amixer -c 0 sset HPL 191      # 0 dB；当前路由下 HPL 同时控制左右声道
-sudo alsactl store 0          # 保存，开机自动恢复
-amixer -c 0 sget DAC; amixer -c 0 sget HPL   # 确认均为 [0.00dB]
-```
+### 板载声卡（RK3588 ES8388 / ES8323）
 
-系统音量调好后，日常大小用程序里的音量按钮调；若整体太响，可把 `DAC` 往回调（每 2 格约 1 dB）。
+野火鲁班猫 5 V2 板载 3.5mm 音频接口为 `rockchip-es8388`（通常为 `card 3`，支持放音与录音），HDMI/DP 音频为 `card 0`–`card 2`。程序默认优先选择 USB 声卡（`config/app.json` 已排除 `HDMI` 与 `rockchip-dp0`），未接 USB 声卡时自动回退到系统默认输出。如需调整板载耳机音量，可使用 `alsamixer -c 3` 后执行 `sudo alsactl store 3` 保存。
 
-详细步骤（USB 音箱验证、触摸坐标校准、屏幕旋转、常见问题）见 [docs/部署说明.md](docs/部署说明.md)。
+详细步骤（USB 音箱验证、触摸坐标校准、屏幕旋转、常见问题）见 [docs/部署说明.md](docs/部署说明.md) 与 [docs/RK3588移植说明.md](docs/RK3588移植说明.md)。
 
 ## 配置与内容替换
 
-板子上的外部目录 `/opt/rdk-exhibit/`（环境变量 `EXHIBIT_HOME` 可改）中的同名文件优先于可执行文件内置的版本：
+板子上的外部目录 `/opt/rk3588-exhibit/`（环境变量 `EXHIBIT_HOME` 可改）中的同名文件优先于可执行文件内置的版本：
 
 | 路径 | 说明 |
 |---|---|

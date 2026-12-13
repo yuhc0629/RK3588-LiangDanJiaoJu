@@ -1,12 +1,12 @@
 #!/bin/sh
-# 一键打包（Linux / WSL / macOS 主机，或原生 aarch64 Ubuntu 22.04）：
+# 一键打包（Linux / WSL / macOS 主机，或原生 aarch64 Debian 11 / Ubuntu 22.04）：
 #   sh packaging/build.sh            Docker + QEMU 构建 aarch64 可执行文件（主方案）
-#   sh packaging/build.sh --native   在 aarch64 Ubuntu 22.04 上直接打包（需已 pip 安装 requirements 与 pyinstaller）
-# 产物：dist/rdk-exhibit、dist/file-check.txt、dist/build-info.txt
+#   sh packaging/build.sh --native   在 RK3588 开发板上直接原生打包（需已 pip 安装 requirements 与 pyinstaller）
+# 产物：dist/rk3588-exhibit、dist/file-check.txt、dist/build-info.txt
 set -eu
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
-IMAGE=rdk-exhibit-builder
+IMAGE=rk3588-exhibit-builder
 
 if [ "${1:-}" = "--native" ]; then
   SRC="$ROOT" OUT="$ROOT/dist" PYTHON="${PYTHON:-python3}" sh packaging/container_build.sh

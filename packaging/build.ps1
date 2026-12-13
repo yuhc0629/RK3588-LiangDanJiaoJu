@@ -1,11 +1,11 @@
 ﻿# 一键打包（Windows + Docker Desktop）：在项目根目录或任意位置运行
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1
-# 可选参数：-AptMirror ""（不用镜像源） -PipIndex https://pypi.org/simple -BaseImage ubuntu:22.04（可直连 Docker Hub 时） -NoCache
-# 产物：dist\rdk-exhibit（aarch64）、dist\file-check.txt、dist\build-info.txt
+# 可选参数：-AptMirror ""（不用镜像源） -PipIndex https://pypi.org/simple -BaseImage debian:11（可直连 Docker Hub 时） -NoCache
+# 产物：dist\rk3588-exhibit（aarch64）、dist\file-check.txt、dist\build-info.txt
 param(
     [string]$AptMirror = "mirrors.tuna.tsinghua.edu.cn",
     [string]$PipIndex = "https://pypi.tuna.tsinghua.edu.cn/simple",
-    [string]$BaseImage = "docker.m.daocloud.io/library/ubuntu:22.04",
+    [string]$BaseImage = "docker.m.daocloud.io/library/debian:11",
     [switch]$NoCache
 )
 # 注意：docker 把进度输出写到 stderr；Windows PowerShell 5.1 在 Stop 模式下会把它当成异常中断，
@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
-$Image = "rdk-exhibit-builder"
+$Image = "rk3588-exhibit-builder"
 
 docker info *> $null
 if ($LASTEXITCODE -ne 0) { throw "Docker 未运行：请先启动 Docker Desktop" }
